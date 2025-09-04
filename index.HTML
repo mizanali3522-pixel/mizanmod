@@ -1,0 +1,834 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tanishq VIP System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Global Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; font-family: monospace; }
+
+    /* First Homepage */
+    #first-homepage { background: black; color: #00FFFF; height: 100vh; width: 100vw; position: absolute; top: 0; left: 0; }
+    #first-homepage canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+    .terminal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80%; max-width: 700px; background: rgba(0, 0, 0, 0.6); border: 2px solid #00FFFF; box-shadow: 0 0 15px #00FFFF; padding: 20px; font-size: 16px; line-height: 1.5em; color: #00FFFF; text-shadow: 0 0 8px #00FFFF; overflow-y: auto; max-height: 60vh; position: relative; z-index: 1; }
+    .terminal canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.3; }
+    .loader { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); width: 80%; max-width: 600px; text-align: center; font-size: 16px; color: #00FFFF; text-shadow: 0 0 5px #00FFFF; z-index: 1; }
+    .progress-container { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); width: 80%; max-width: 600px; height: 30px; border: 2px solid #00FFFF; box-shadow: 0 0 10px #00FFFF; overflow: hidden; border-radius: 5px; z-index: 1; }
+    .progress-bar { height: 100%; width: 0%; background: #00FFFF; box-shadow: 0 0 20px #00FFFF; transition: width 0.2s linear; border-radius: 5px; }
+    .progress-text { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 16px; color: #00FFFF; text-shadow: 0 0 5px #00FFFF; z-index: 2; }
+
+    /* Second Homepage */
+    :root { --bg: #040813; --neon: #40bfff; --ink: #b9e7ff; --btn-text: #031d29; }
+    #second-homepage { display: none; height: 100vh; width: 100vw; position: absolute; top: 0; left: 0; font-family: "Share Tech Mono", monospace; color: var(--ink); background: radial-gradient(900px 700px at 25% 15%, rgba(64,191,255,.10), transparent 60%), radial-gradient(1100px 800px at 80% 70%, rgba(64,191,255,.08), transparent 65%), #030711; }
+    #second-homepage canvas#linesCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.2; }
+    .app { position: relative; height: 100%; width: 100%; }
+    .content { position: absolute; inset: 0; padding: 28px 22px 22px 26px; }
+    .rail { position: absolute; top: 70px; right: 18px; width: 8px; height: 180px; border-radius: 8px; background: linear-gradient(180deg, rgba(251,255,173,.1), rgba(255,255,255,.8), rgba(251,255,173,.1)); box-shadow: 0 0 20px rgba(255,255,255,.45), 0 0 34px rgba(64,191,255,.35); }
+    .hdr { color: #67c7ff; text-shadow: 0 0 18px rgba(64,191,255,.7); letter-spacing: .14em; font-size: 24px; margin: 0 0 6px 0; }
+    .hdr small { display: block; font-size: 16px; color: #7fd4ff; margin-top: 6px; }
+    .telegram { position: absolute; top: 18px; right: 64px; width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; background: rgba(64,191,255,.18); border: 1px solid rgba(64,191,255,.5); box-shadow: 0 0 16px rgba(64,191,255,.6), inset 0 0 10px rgba(64,191,255,.18); }
+    .pills { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; width: min(520px, 92vw); }
+    .pill { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid rgba(64,191,255,.65); background: linear-gradient(180deg, rgba(22,36,58,.65), rgba(9,19,33,.65)); box-shadow: inset 0 0 16px rgba(64,191,255,.15), 0 0 14px rgba(64,191,255,.3); width: fit-content; }
+    .pill .k { color: #7bcaf0; }
+    .pill .v { color: #c9f0ff; }
+    .device { position: absolute; left: 18px; right: 18px; top: 210px; bottom: 30px; border-radius: 26px; overflow: hidden; }
+    .device::before { content: ""; position: absolute; inset: 0; border-radius: 26px; border: 2px solid rgba(64,191,255,.95); box-shadow: 0 0 26px rgba(64,191,255,.75), inset 0 0 18px rgba(64,191,255,.5); pointer-events: none; }
+    #sky { position: absolute; inset: 0; background: rgba(3,8,18,.55); z-index: 0; }
+    #lightning { position: absolute; inset: 0; z-index: 1; }
+    .start-wrap { position: absolute; left: 50%; top: 43%; transform: translate(-50%,-50%); z-index: 2; }
+    .btn { display: grid; place-items: center; width: 230px; height: 82px; border-radius: 999px; font-size: 30px; letter-spacing: .22em; color: var(--btn-text); background: radial-gradient(120% 180% at 50% 15%, #82e2ff 0%, #3cc9ff 60%, #1fa7ea 100%); border: 1px solid rgba(255,255,255,.25); box-shadow: 0 16px 36px rgba(64,191,255,.45), inset 0 -10px 16px rgba(2,44,58,.6); cursor: pointer; user-select: none; }
+    .btn:hover { filter: saturate(1.1); }
+    .btn:active { transform: translateY(2px) scale(.985); }
+    .homebar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: 170px; height: 8px; border-radius: 8px; background: linear-gradient(90deg, rgba(64,191,255,.18), rgba(255,255,255,.7), rgba(64,191,255,.18)); box-shadow: 0 0 16px rgba(64,191,255,.45); }
+    .nav { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+    .nav svg { width: 22px; height: 22px; opacity: .8; filter: drop-shadow(0 0 8px rgba(64,191,255,.6)); }
+    .node { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 12px rgba(64,191,255,.9), 0 0 24px rgba(64,191,255,.6); opacity: .9; animation: drift 12s linear infinite; z-index: 2; }
+    .n1 { left: 28%; top: 48%; animation-duration: 13s; }
+    .n2 { left: 72%; top: 33%; animation-duration: 14s; }
+    .n3 { left: 54%; top: 73%; animation-duration: 12s; }
+    .n4 { left: 36%; top: 82%; animation-duration: 16s; }
+    @keyframes drift { 0% { transform: translate(0,0); } 50% { transform: translate(8px,-10px); } 100% { transform: translate(0,0); } }
+
+    /* Deposit Box CSS */
+    :root {
+      --scale: 0.85;
+      --neon: #63c9ff;
+      --text: #cfe6ff;
+      --red: #ff3b24;
+      --green: #00ff88;
+    }
+
+    .bg-frame {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      border: none;
+      z-index: 0;
+    }
+
+    body {
+      font-family: Orbitron, Inter, sans-serif;
+      color: var(--text);
+    }
+
+    .panel {
+      position: absolute;
+      top: 10px; left: 50%;
+      transform: translateX(-50%);
+      width: calc(min(92vw, 820px) * var(--scale));
+      aspect-ratio: 16 / 10;
+      background: radial-gradient(140% 120% at 50% 48%, rgba(5,8,14,.8), rgba(5,8,15,.95));
+      border-radius: 22px;
+      padding: clamp(14px, 2.5vmin, 22px);
+      box-shadow:
+        0 0 0 2px var(--neon) inset,
+        0 0 22px rgba(99,201,255,.65) inset,
+        0 0 0 2px var(--neon),
+        0 0 26px rgba(99,201,255,.55),
+        0 0 120px rgba(99,201,255,.35);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .panel * { pointer-events: auto; }
+
+    .header {
+      text-align: center;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: .1em;
+      font-size: clamp(20px, 3vmin, 28px);
+      margin-top: 2px;
+      text-shadow: 0 0 14px rgba(207,230,255,.45);
+    }
+
+    .amount {
+      margin-top: clamp(8px, 2.5vmin, 18px);
+      font-size: clamp(30px, 7vmin, 70px);
+      font-weight: 700; 
+      text-align: center; 
+      color: var(--green);
+      text-shadow: 0 0 22px rgba(0,255,136,.6), 0 0 60px rgba(0,255,136,.4);
+      transition: all .6s ease;
+    }
+
+    .actions {
+      position: absolute; left: 0; right: 0; bottom: clamp(12px, 2vmin, 20px);
+      display: flex; justify-content: space-between;
+      gap: clamp(14px, 3.5vmin, 40px);
+      padding: 0 clamp(22px, 4.5vmin, 40px);
+    }
+
+    .btn {
+      width: clamp(120px, 18vmin, 200px);
+      height: clamp(48px, 7vmin, 70px);
+      border-radius: 16px;
+      background: transparent;
+      border: 2px solid rgba(99,201,255,.95);
+      color: #b9dcff;
+      font-size: clamp(14px, 2vmin, 18px);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(99,201,255,.55) inset, 0 0 18px rgba(99,201,255,.65);
+      transition: transform .12s ease, box-shadow .2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .floating-btn {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--neon);
+      box-shadow: 0 0 12px rgba(99,201,255,.85);
+      display: none;
+      align-items: center; justify-content: center;
+      z-index: 2;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .floating-btn img { width: 100%; height: 100%; border-radius: 50%; }
+
+    .order-check {
+      margin-top: 30px;
+      text-align: center;
+      display: none;
+    }
+    .order-check input {
+      width: 90%; max-width: 420px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px solid var(--neon);
+      background: rgba(0,0,0,0.4);
+      color: var(--text);
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+    }
+    .order-check .msg { margin-top: 8px; font-size: 14px; font-weight: 600; }
+    .order-check .btn-hide {
+      margin-top: 10px;
+      width: 140px; height: 40px;
+      border-radius: 10px;
+      border: 2px solid var(--red);
+      color: var(--red);
+      background: transparent;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255,59,36,.5);
+      transition: transform .15s ease;
+    }
+    .order-check .btn-hide:hover { transform: scale(1.05); }
+
+    /* Animated checkmark */
+    .checkmark-container {
+      display: none;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 140px; height: 140px;
+    }
+    .checkmark-circle {
+      stroke-dasharray: 360;
+      stroke-dashoffset: 360;
+      stroke: var(--green);
+      stroke-width: 6;
+      fill: none;
+      filter: drop-shadow(0 0 10px var(--green));
+      animation: circleAnim 1s ease forwards;
+    }
+    .checkmark {
+      stroke-dasharray: 70;
+      stroke-dashoffset: 70;
+      stroke: var(--green);
+      stroke-width: 6;
+      fill: none;
+      filter: drop-shadow(0 0 10px var(--green));
+      animation: checkAnim 0.6s ease forwards 1s;
+    }
+    @keyframes circleAnim {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes checkAnim {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Popup text */
+    .popup-text {
+      display: none;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(28px, 5vmin, 44px);
+      font-weight: 800;
+      color: #ffd700;
+      text-shadow: 0 0 20px rgba(255,215,0,.9), 0 0 40px rgba(255,215,0,.7);
+      animation: fadeInOut 5s ease forwards;
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    }
+
+    /* Predictions Box CSS */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #0a0a0a, #1c2526);
+      font-family: 'Courier New', monospace;
+      overflow-x: hidden;
+      overflow-y: auto;
+      color: #00ff00;
+    }
+    iframe#predictionsIframe {
+      width: 100vw;
+      height: calc(100vh - 180px);
+      border: none;
+      display: block;
+      margin-top: 180px;
+    }
+    #hackPanelPredictions {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.97);
+      border-bottom: 5px solid #00ff00;
+      box-shadow: 0 12px 50px rgba(0, 255, 0, 0.7);
+      backdrop-filter: blur(10px);
+    }
+    #hackTitle {
+      color: #00ff00;
+      text-align: center;
+      padding: 15px;
+      font-size: 34px;
+      font-weight: bold;
+      text-shadow: 0 0 15px #00ff00, 0 0 30px #00ff00, 0 0 45px #00ff00;
+      letter-spacing: 4px;
+      animation: neonGlow 1.2s ease-in-out infinite;
+    }
+    @keyframes neonGlow {
+      0%,100%{text-shadow:0 0 15px #00ff00,0 0 30px #00ff00,0 0 45px #00ff00}
+      50%{text-shadow:0 0 25px #00ff00,0 0 40px #00ff00,0 0 60px #00ff00}
+    }
+    #middleRow {display:flex;justify-content:space-around;align-items:center;padding:12px 10px;gap:10px;}
+    .box {padding:12px;border-radius:15px;font-size:14px;text-align:center;flex:1;max-width:150px;transition:transform .3s,box-shadow .3s;}
+    .box:hover {transform:translateY(-8px);box-shadow:0 12px 30px rgba(0,255,0,.7);}
+    .countdownBox {
+      background:linear-gradient(45deg,#00bfff,#007bff);
+      color:#fff;font-weight:bold;font-size:14px;border:3px solid #00ff00;
+      box-shadow:0 0 18px #00bfff,inset 0 0 10px #00bfff;animation:pulse 1.8s infinite;
+    }
+    @keyframes pulse {0%{box-shadow:0 0 18px #00bfff,inset 0 0 10px #00bfff}50%{box-shadow:0 0 30px #00bfff,inset 0 0 15px #00bfff}100%{box-shadow:0 0 18px #00bfff,inset 0 0 10px #00bfff}}
+    .predictionBox {
+      border:3px solid #ff3333;padding:12px 5px;
+      background:linear-gradient(45deg,rgba(10,10,10,.85),rgba(30,30,30,.85));
+      color:#00ff00;font-size:16px;font-weight:bold;
+      box-shadow:0 0 25px #ff3333,inset 0 0 8px #ff3333;text-shadow:0 0 7px #00ff00;
+      min-width:150px;
+      text-align: center;
+    }
+    .matrixBox {
+      background:#011;border:3px solid #00ff00;width:90px;height:80px;overflow:hidden;
+      box-shadow:0 0 20px #00ff00,inset 0 0 10px #00ff00;position:relative;
+      animation:matrixGlow 2s infinite;
+    }
+    @keyframes matrixGlow {0%{box-shadow:0 0 20px #00ff00,inset 0 0 10px #00ff00}50%{box-shadow:0 0 30px #00ff00,inset 0 0 15px #00ff00}100%{box-shadow:0 0 20px #00ff00,inset 0 0 10px #00ff00}}
+    #matrixCanvas {width:100%;height:100%;position:absolute;top:0;left:0;}
+    #periodLine {
+      text-align:center;background:linear-gradient(45deg,#8b5e3c,#a67c00);
+      color:white;padding:10px;font-size:16px;font-weight:bold;
+      border-top:3px solid #ffaa00;letter-spacing:1.5px;box-shadow:0 0 15px #ffaa00;
+    }
+    #searchInput {
+      padding:8px;font-size:14px;width:90px;text-align:center;
+      border-radius:8px;border:2px solid #00ff00;background:#111;color:#00ff00;
+    }
+    button {
+      padding:6px 10px;margin-top:6px;
+      background:linear-gradient(45deg,#00ff00,#00cc00);
+      color:#000;border:none;border-radius:8px;cursor:pointer;font-weight:bold;
+      display: block;
+      margin: 0 auto;
+    }
+    button:hover {background:linear-gradient(45deg,#00bfff,#007bff);transform:scale(1.08);}
+    #predictions-box .loader {border:3px solid #333;border-top:3px solid #00ff00;border-radius:50%;width:20px;height:20px;animation:spin .8s linear infinite;margin:auto;margin-top:10px;}
+    @keyframes spin {0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+    @media (max-width:600px){#middleRow{gap:6px}.box{max-width:110px;font-size:12px}.predictionBox{min-width:110px;font-size:14px}.matrixBox{width:70px;height:70px}#hackTitle{font-size:26px}}
+
+    /* Ensure Deposit Box and Predictions Box are initially hidden */
+    #deposit-box { display: none; }
+    #predictions-box { display: none; }
+  </style>
+</head>
+<body>
+  <!-- First Homepage -->
+  <div id="first-homepage">
+    <canvas id="matrix"></canvas>
+    <div class="terminal" id="terminal"><canvas id="terminal-matrix"></canvas></div>
+    <div class="loader" id="loader">Loading: 0%</div>
+    <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="progress-text" id="progress-text">Device Connecting Started... 0%</div>
+  </div>
+
+  <!-- Second Homepage -->
+  <div id="second-homepage">
+    <canvas id="linesCanvas"></canvas>
+    <div class="app">
+      <div class="rail"></div>
+      <div class="content">
+        <h1 class="hdr">SESSION ONLINE -- REALME<small>RMX3853</small></h1>
+        <div class="telegram">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path fill="currentColor" d="M21.8 3.3 2.9 10.8c-.9.4-.9 1.7.1 2l6 2.1 2.1 6c.3 1 1.6 1 2 .1l7.5-18.9c.3-.8-.5-1.6-1.3-1.3zM9.7 14.3l8.7-8.7-6.8 10.8-.5 3-1.4-4.1z"/>
+          </svg>
+        </div>
+        <div class="pills">
+          <div class="pill"><span class="k">GATEWAY:</span><span class="v" id="gateway">192.168.31.1</span></div>
+          <div class="pill"><span class="k">SESSION:</span><span class="v" id="session">USR-871582713</span></div>
+        </div>
+        <div class="device">
+          <canvas id="sky"></canvas>
+          <canvas id="lightning"></canvas>
+          <div class="start-wrap"><div id="startBtn" class="btn">START</div></div>
+          <span class="node n1"></span><span class="node n2"></span><span class="node n3"></span><span class="node n4"></span>
+          <div class="homebar"></div>
+          <div class="nav">
+            <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" ry="3" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M15.5 5 8.5 12l7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deposit Box -->
+  <div id="deposit-box">
+    <iframe id="bgFrame"
+      src="https://jalwaclub4.com/#/register?invitationCode=537156453935"
+      class="bg-frame" frameborder="0">
+    </iframe>
+
+    <main class="panel" id="hackPanel">
+      <div class="header">MIZAN MOD</div>
+      <div class="amount" id="amountText">DEPOSIT ₹400</div>
+
+      <!-- Order number check -->
+      <div class="order-check" id="orderSection">
+        <input type="text" id="orderInput" placeholder="Enter Order Number">
+        <div class="msg" id="orderMsg"></div>
+        <button class="btn-hide" id="orderHideBtn">HIDE</button>
+      </div>
+
+      <div class="actions" id="actionBtns">
+        <button class="btn" id="exitBtn">EXIT</button>
+        <button class="btn" id="depositBtn">DEPOSIT</button>
+        <button class="btn" id="hideBtn">HIDE</button>
+      </div>
+
+      <!-- Animated checkmark -->
+      <div class="checkmark-container" id="checkmarkAnim">
+        <svg viewBox="0 0 120 120">
+          <circle class="checkmark-circle" cx="60" cy="60" r="55"/>
+          <polyline class="checkmark" points="35,65 55,85 90,40"/>
+        </svg>
+      </div>
+
+      <!-- Popup text -->
+      <div class="popup-text" id="popupText">OPEN 1 MIN WINGO</div>
+    </main>
+
+    <div class="floating-btn" id="floatingBtn">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhNPehSiRiPN2GetViDh0Qo9x4CoAQxbX1UNKpDsq01Jr8g5lZ7w0CQcBzrliYq8H79E7uQfZRZnzUxFGq6OI82dBfSEtLJu4GsNy_C0PjlWfM_uTJidc2M_aFFQLVQ0TrUxza6eIMlVPIJSBv4GOqLFUW88IJFGHp3oMwDf98sPuJiSAtPCIB4HVs54uA/s1280/20250902_201536.jpg" alt="Restore Hack">
+    </div>
+  </div>
+
+  <!-- Predictions Box -->
+  <div id="predictions-box">
+    <iframe id="predictionsIframe" src="https://jalwaclub4.com/#/saasLottery/WinGo?gameCode=WinGo_30S&lottery=WinGo"></iframe>
+
+    <div id="hackPanelPredictions">
+      <div id="hackTitle">MIZAN TEST HACK</div>
+      <div id="middleRow">
+        <div class="box countdownBox">⏰<br>COUNTDOWN<br><span id="seconds">60</span></div>
+        <div class="box predictionBox">
+          <div id="pred-title">SEARCH RESULT</div>
+          <div id="pred-content"></div>
+        </div>
+        <div class="box matrixBox"><canvas id="matrixCanvas"></canvas></div>
+      </div>
+      <div id="periodLine"><span id="period">PERIOD - Loading...</span></div>
+    </div>
+
+    <!-- Sounds -->
+    <audio id="sndSearch" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
+    <audio id="sndReveal" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+    <audio id="sndWrong" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+    <audio id="sndTick" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+  </div>
+
+  <script>
+    // Homepage JavaScript (scoped to avoid conflicts)
+    (function() {
+      /* Matrix Rain (First Homepage) */
+      const canvas = document.getElementById("matrix"),
+            ctx = canvas.getContext("2d"),
+            letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+            fontSize = 14;
+
+      function sizeMatrixCanvas(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+      sizeMatrixCanvas(); addEventListener("resize", ()=>{ sizeMatrixCanvas(); initMainMatrix(); });
+
+      let columnsMain, dropsMain;
+      function initMainMatrix(){ columnsMain = Math.floor(canvas.width / fontSize); dropsMain = Array(columnsMain).fill(1); }
+      initMainMatrix();
+
+      function drawMatrix(){
+        ctx.fillStyle="rgba(0,0,0,0.05)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle="#00FFFF"; ctx.font=fontSize+"px monospace";
+        for(let i=0;i<dropsMain.length;i++){
+          const text=letters.charAt(Math.floor(Math.random()*letters.length));
+          ctx.fillText(text,i*fontSize,dropsMain[i]*fontSize);
+          if(dropsMain[i]*fontSize>canvas.height&&Math.random()>0.975){dropsMain[i]=0;}
+          dropsMain[i]++;
+        }
+      }
+      setInterval(drawMatrix,33);
+
+      /* Terminal Rain (First Homepage) */
+      const termCanvas=document.getElementById("terminal-matrix"),
+            terminal=document.getElementById("terminal"),
+            tctx=termCanvas.getContext("2d");
+
+      function resizeTerminalCanvas(){ termCanvas.width=terminal.clientWidth; termCanvas.height=terminal.clientHeight; }
+      resizeTerminalCanvas(); addEventListener("resize",resizeTerminalCanvas);
+
+      const tFontSize=12; let tColumns,tDrops;
+      function initTerminalMatrix(){ tColumns=termCanvas.width/tFontSize; tDrops=[]; for(let x=0;x<tColumns;x++) tDrops[x]=1; }
+      initTerminalMatrix();
+
+      function drawTerminalMatrix(){
+        tctx.fillStyle="rgba(0,0,0,0.1)";
+        tctx.fillRect(0,0,termCanvas.width,termCanvas.height);
+        tctx.fillStyle="#00FFFF"; tctx.font=tFontSize+"px monospace";
+        for(let i=0;i<tDrops.length;i++){
+          const text=letters.charAt(Math.floor(Math.random()*letters.length));
+          tctx.fillText(text,i*tFontSize,tDrops[i]*tFontSize);
+          if(tDrops[i]*tFontSize>termCanvas.height&&Math.random()>0.975){tDrops[i]=0;}
+          tDrops[i]++;
+        }
+      }
+      setInterval(drawTerminalMatrix,50);
+
+      /* Terminal Text Typing (First Homepage) */
+      const logLines=[ "[00:00:00.012] [BOOT] Initializing secure session","[00:00:00.210] [OK] Handshake with local environment complete","[00:00:00.480] [INFO] Device: REALME RMX3853","[00:00:00.520] [INFO] Server gateway: 192.168.31.1","[00:00:01.200] [ALLOC] Reserving temporary buffers... (128KB)","[00:00:01.800] [HOOK] Injecting background service hooks","[00:00:02.200] [OK] Hooks verified","[00:00:02.700] [WRITE] Encrypting and staging payload","[00:00:03.200] [OK] Payload committed to temp memory","[00:00:03.600] [SYNC] Pushing telemetry and logs to secure endpoint","[00:00:04.200] [OK] Telemetry acknowledged","[00:00:04.700] [CHANNEL] Negotiating real-time stream...","[00:00:05.200] [OK] Channel established","[00:00:05.600] [STATUS] Connection stable. Background list updated" ];
+      let logIndex=0,charIndex=0;
+      function typeLog(){
+        if(logIndex<logLines.length){
+          if(charIndex<logLines[logIndex].length){
+            terminal.innerHTML+=logLines[logIndex][charIndex];
+            charIndex++;
+          } else {
+            terminal.innerHTML+="<br/>";
+            logIndex++; charIndex=0;
+          }
+          terminal.scrollTop=terminal.scrollHeight;
+        }
+      }
+      setInterval(typeLog,20);
+
+      /* Progress Bar Logic (First Homepage) */
+      const progressBar=document.getElementById("progress-bar"),
+            loader=document.getElementById("loader"),
+            progressText=document.getElementById("progress-text");
+      let progress=0;
+
+      const progressInterval=setInterval(()=>{
+        progress+=1;
+        progressBar.style.width=progress+"%";
+        loader.innerText="Loading: "+progress+"%";
+        progressText.innerText="Device Connecting Started... "+progress+"%";
+        if(progress>=100){
+          clearInterval(progressInterval);
+          setTimeout(()=>{
+            document.getElementById("first-homepage").style.display="none";
+            document.getElementById("second-homepage").style.display="block";
+            initLinesAnimation(); // Initialize lines animation for second homepage
+          },1000);
+        }
+      },80);
+
+      /* Lines Animation (Second Homepage Background) */
+      const linesCanvas = document.getElementById("linesCanvas"),
+            lctx = linesCanvas.getContext("2d"),
+            lineChars = "01ABCDEF";
+
+      function sizeLinesCanvas(){ linesCanvas.width = innerWidth; linesCanvas.height = innerHeight; }
+      sizeLinesCanvas(); addEventListener("resize", ()=>{ sizeLinesCanvas(); initLinesMatrix(); });
+
+      let columnsLines, dropsLines;
+      function initLinesMatrix(){ columnsLines = Math.floor(linesCanvas.width / fontSize); dropsLines = Array(columnsLines).fill(0); }
+      function initLinesAnimation(){ initLinesMatrix(); setInterval(drawLines, 50); }
+      function drawLines(){
+        lctx.fillStyle="rgba(0,0,0,0.1)";
+        lctx.fillRect(0,0,linesCanvas.width,linesCanvas.height);
+        lctx.fillStyle="rgba(64,191,255,0.5)"; lctx.font=fontSize+"px monospace";
+        for(let i=0;i<dropsLines.length;i++){
+          const text=lineChars.charAt(Math.floor(Math.random()*lineChars.length));
+          lctx.fillText(text,i*fontSize,dropsLines[i]*fontSize);
+          if(dropsLines[i]*fontSize>linesCanvas.height&&Math.random()>0.98){dropsLines[i]=0;}
+          dropsLines[i]++;
+        }
+      }
+
+      /* Lightning Effect in Device Box (Second Homepage) */
+      const lightningCanvas=document.getElementById("lightning"),
+            lightningCtx=lightningCanvas.getContext("2d");
+      function resizeLightning(){ lightningCanvas.width=lightningCanvas.offsetWidth; lightningCanvas.height=lightningCanvas.offsetHeight; }
+      resizeLightning(); addEventListener("resize",resizeLightning);
+
+      class Streak{
+        constructor(){ this.reset(); }
+        reset(){ this.x=Math.random()*lightningCanvas.width; this.y=0; this.len=10+Math.random()*20; this.speed=2+Math.random()*4; this.opacity=0.4+Math.random()*0.6; }
+        update(){ this.y+=this.speed; if(this.y>lightningCanvas.height) this.reset(); }
+        draw(){ lightningCtx.beginPath(); lightningCtx.moveTo(this.x,this.y); lightningCtx.lineTo(this.x,this.y+this.len); lightningCtx.strokeStyle="rgba(64,191,255,"+this.opacity+")"; lightningCtx.lineWidth=2; lightningCtx.stroke(); }
+      }
+      let streaks=[]; for(let i=0;i<60;i++) streaks.push(new Streak());
+      function animateLightning(){
+        lightningCtx.clearRect(0,0,lightningCanvas.width,lightningCanvas.height);
+        streaks.forEach(s=>{ s.update(); s.draw(); });
+        requestAnimationFrame(animateLightning);
+      }
+      animateLightning();
+    })();
+
+    // Deposit Box JavaScript (scoped to avoid conflicts)
+    (function() {
+      const bgFrame = document.getElementById("bgFrame");
+      const panel = document.getElementById("hackPanel");
+      const floatBtn = document.getElementById("floatingBtn");
+      const orderSection = document.getElementById("orderSection");
+      const orderInput = document.getElementById("orderInput");
+      const orderMsg = document.getElementById("orderMsg");
+      const orderHideBtn = document.getElementById("orderHideBtn");
+      const actionBtns = document.getElementById("actionBtns");
+      const checkmarkAnim = document.getElementById("checkmarkAnim");
+      const amountText = document.getElementById("amountText");
+      const popupText = document.getElementById("popupText");
+
+      // Hidden 15s timer
+      let allowDeposit = false;
+      setTimeout(() => { allowDeposit = true; }, 15000);
+
+      // Deposit button
+      document.getElementById("depositBtn").addEventListener("click", () => {
+        if (!allowDeposit) {
+          alert("⚠ Please register first before deposit!");
+          return;
+        }
+        bgFrame.src = "https://jalwaclub4.com/#/";
+        setTimeout(() => {
+          actionBtns.style.display = "none";
+          orderSection.style.display = "block";
+          orderInput.focus();
+        }, 8000);
+      });
+
+      // Exit
+      document.getElementById("exitBtn").addEventListener("click", () => {
+        bgFrame.src = ""https://jalwaclub4.com/#/register?invitationCode=537156453935;
+      });
+
+      // Hide/Show (main panel)
+      document.getElementById("hideBtn").addEventListener("click", () => {
+        panel.style.display = "none";
+        floatBtn.style.display = "flex";
+      });
+      floatBtn.addEventListener("click", () => {
+        panel.style.display = "block";
+        floatBtn.style.display = "none";
+      });
+
+      // Order section hide
+      orderHideBtn.addEventListener("click", () => {
+        orderSection.style.display = "none";
+        actionBtns.style.display = "flex";
+      });
+
+      // Draggable floating button
+      floatBtn.addEventListener("mousedown", function(e){
+        let shiftX = e.clientX - floatBtn.getBoundingClientRect().left;
+        let shiftY = e.clientY - floatBtn.getBoundingClientRect().top;
+        function moveAt(pageX, pageY) {
+          floatBtn.style.left = pageX - shiftX + 'px';
+          floatBtn.style.top = pageY - shiftY + 'px';
+        }
+        function onMouseMove(e) { moveAt(e.pageX, e.pageY); }
+        document.addEventListener('mousemove', onMouseMove);
+        floatBtn.onmouseup = function() {
+          document.removeEventListener('mousemove', onMouseMove);
+          floatBtn.onmouseup = null;
+        };
+      });
+      floatBtn.ondragstart = () => false;
+
+      // Order validation + success animation + popup
+      orderInput.addEventListener("input", () => {
+        const val = orderInput.value.trim();
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const expected = "RC" + yyyy + mm + dd;
+
+        if (val.length >= expected.length) {
+          if (val.startsWith(expected)) {
+            orderMsg.textContent = "✅ Deposit Successful";
+            orderMsg.style.color = "#00ff88";
+
+            // Hide other UI
+            amountText.style.display = "none";
+            orderSection.style.display = "none";
+
+            // Show animated checkmark
+            checkmarkAnim.style.display = "block";
+
+            // After 2s, hide checkmark and show popup text
+            setTimeout(() => {
+              checkmarkAnim.style.display = "none";
+              popupText.style.display = "block";
+
+              // Hide popup after 5s, then show Predictions Box
+              setTimeout(() => {
+                popupText.style.display = "none";
+                document.getElementById("deposit-box").style.display = "none";
+                document.getElementById("predictions-box").style.display = "block";
+                // Initialize search box
+                const predContent = document.getElementById("pred-content");
+                if (predContent && !predContent.querySelector("#searchInput")) {
+                  predContent.innerHTML=`
+                    <input type="text" id="searchInput" placeholder="Enter last result">
+                    <button onclick="doSearch()">Search</button>
+                  `;
+                }
+                // Fix matrix box visibility by resizing and drawing
+                setTimeout(() => {
+                  resize();
+                  drawMatrix();
+                }, 100);
+              }, 5000);
+            }, 2000);
+
+          } else {
+            orderMsg.textContent = "❌ Invalid Order Number";
+            orderMsg.style.color = "#ff4444";
+          }
+        } else {
+          orderMsg.textContent = "";
+        }
+      });
+    })();
+
+    // Predictions Box JavaScript (same as previous, with updated matrix effect)
+    // ===== STATE =====
+    let currentPrediction = "WAITING";
+    let predictionIndex = null;
+    const resultsString = "391221740593466951124047947858083643204178331762049921928625920810594875852617657343570650682969453147124542066865814125229384337632822154013865866582419411607929931326519427238736165967935491148436853034018952262767753506392101992147978283565443775428911129344938802201099528815157024781897674112391263104915947064340236314339824493891621980735861833225807654538430259126706186382450421033760937870727523563365604557023478895653634195962363010846375461965244814130498570218271242548701501585147272344570688885851472723334145892454925697184857521528607878606901858403215166756037200850924149791615136645797019559156238972478185025913116436112153694734925664781338321581263428759817182338328462811809858553607396033729581261589111388277219165016016306263605663211844032879903585909401761903872483126355505811794872338860309001919376092190190215076769313045735195995269898569924142334570600239923225136353030490703959674672234838964183120280023894022492227475139504502108116233293549696050841788925477580984850793978761203345510432819547685191560774  ."; // sample
+
+    // ===== AUDIO =====
+    let audioCtx=null,audioReady=false;
+    function initAudio(){if(audioReady)return;try{const AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();audioReady=true;}catch(e){audioReady=false;}}
+    ['pointerdown','keydown','touchstart','click'].forEach(evt=>{document.addEventListener(evt,()=>{initAudio();},{once:true,passive:true});});
+    function synthBeep(f=880,d=0.12,t='sine',g=0.15){if(!audioCtx)return;const o=audioCtx.createOscillator();const G=audioCtx.createGain();o.type=t;o.frequency.setValueAtTime(f,audioCtx.currentTime);G.gain.setValueAtTime(0,audioCtx.currentTime);G.gain.linearRampToValueAtTime(g,audioCtx.currentTime+0.01);G.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+d);o.connect(G).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d+0.02);}
+    function fxReveal(){const s=520,e=1040,n=6;for(let i=0;i<n;i++)setTimeout(()=>synthBeep(s+(e-s)*(i/(n-1)),0.06,'triangle',0.14),i*55);}
+    function playSound(id){const el=document.getElementById(id);if(el){el.currentTime=0;el.play().catch(()=>{fxReveal();});}else{fxReveal();}}
+
+    // ===== SEARCH + PREDICTION =====
+    function doSearch(){
+      playSound("sndSearch");
+      const val=document.getElementById("searchInput").value.trim();
+      if(!val){alert("Enter value");return;}
+      const idx=resultsString.indexOf(val);
+      if(idx!==-1 && idx<resultsString.length-val.length-1){predictionIndex=idx+val.length;showPrediction();}
+      else{alert("Not found");playSound("sndWrong");}
+    }
+    function showPrediction(){
+      if(predictionIndex===null)return;
+      document.getElementById("pred-title").innerText="LOADING...";
+      document.getElementById("pred-content").innerHTML=`<div class="loader"></div>`;
+      setTimeout(()=>{
+        const pair=resultsString.substr(predictionIndex,2);
+        if(pair.length<2)return;
+        const d1=parseInt(pair[0]),d2=parseInt(pair[1]);
+        const s1=d1>=5?"BIG":"SMALL";
+        const s2=d2>=5?"BIG":"SMALL";
+        let final="";
+        if(s1===s2){final=`${s1} ${d1}+${d2}`;}else{final=`${s1} ${d2}`;}
+        currentPrediction=final;
+        document.getElementById("pred-title").innerText="PREDICTION";
+        const color=final.startsWith("BIG")?"#FFD000":"#8BD3FF";
+        document.getElementById("pred-content").innerHTML=`
+          <div class="value" style="color:${color}; font-size:22px; margin-top:6px;">
+            ${currentPrediction}
+          </div>
+        `;
+        playSound("sndReveal");
+      },2000);
+    }
+
+    // ===== PERIOD + COUNTDOWN =====
+    let lastPeriod=null;
+    function getISTTime(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"}));}
+    function updatePeriodNumber(){
+      const now=getISTTime();
+      const midnight=new Date(now);midnight.setHours(0,0,0,0);
+      const minutes=Math.floor((now-midnight)/60000);
+      const baseOffset=9671;
+      const counter=baseOffset+minutes;
+      const y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0'),d=String(now.getDate()).padStart(2,'0');
+      const full=`${y}${m}${d}1000${counter}`;
+      document.getElementById("period").innerText="PERIOD - "+full;
+      const secs=60-now.getSeconds();
+      document.getElementById("seconds").innerText=secs;
+      // auto-prediction each new period
+      if(lastPeriod!==full){lastPeriod=full;if(predictionIndex!==null){predictionIndex+=1;showPrediction();}}
+    }
+    setInterval(updatePeriodNumber,1000);
+
+    // ===== INIT SEARCH BOX =====
+    document.addEventListener("DOMContentLoaded",()=>{
+      const predContent = document.getElementById("pred-content");
+      if (predContent) {
+        predContent.innerHTML=`
+          <input type="text" id="searchInput" placeholder="Enter last result">
+          <button onclick="doSearch()">Search</button>
+        `;
+      }
+    });
+
+    // ===== MATRIX EFFECT (Dense, No Spaces) =====
+    const canvas=document.getElementById('matrixCanvas');const ctx=canvas.getContext('2d');
+    function resize(){canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;}
+    resize();window.addEventListener('resize',resize);
+    const chars='01ABCDEF';const fontSize=4;let drops=Array(Math.floor(canvas.width/fontSize)).fill(0);
+    function drawMatrix(){
+      ctx.fillStyle='rgba(0,0,0,0.15)';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='rgba(0,255,0,0.8)';ctx.font=fontSize+'px monospace';
+      drops.forEach((y,i)=>{
+        for(let j=0;j<Math.floor(canvas.height/fontSize);j++){
+          const text=chars.charAt(Math.floor(Math.random()*chars.length));
+          ctx.fillText(text,i*fontSize,(y+j)*fontSize);
+        }
+        if(y*fontSize>canvas.height&&Math.random()>0.99)drops[i]=0;
+        drops[i]++;
+      });
+    }
+    setInterval(drawMatrix,40);
+
+    /* START Button Logic to Show Deposit Box */
+    document.getElementById("startBtn").addEventListener("click", () => {
+      document.getElementById("first-homepage").style.display = "none";
+      document.getElementById("second-homepage").style.display = "none";
+      document.getElementById("deposit-box").style.display = "block";
+    });
+  
+  /* === Auto-disable website after 3:40 PM IST === */
+  function checkExpiry(){
+    let now = new Date();
+    // Convert to IST
+    let istOffset = 5.5 * 60 * 60 * 1000;
+    let localOffset = now.getTimezoneOffset() * 60 * 1000;
+    let istTime = new Date(now.getTime() + istOffset + localOffset);
+
+    // Check if time is >= 3:40 PM IST
+    if (istTime.getHours() > 15 || (istTime.getHours() === 15 && istTime.getMinutes() >= 40)) {
+      document.body.innerHTML = `
+        <div style="
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          height:100vh;
+          background:black;
+          color:red;
+          font-family:'Orbitron',sans-serif;
+          font-size:24px;
+          text-align:center;">
+          Contact with your developer
+        </div>
+      `;
+    }
+  }
+
+  setInterval(checkExpiry, 1000);
+
+  </script>
+</body>
+</html>
